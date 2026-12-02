@@ -148,16 +148,42 @@ export function validarDocumento(contenidoMd, nombreArchivo = "<memoria>") {
     }
   }
 
+  // Condición previa a nivel de todo el documento (opcional)
+  if (m.condicion_documento) {
+    const cd = m.condicion_documento;
+    if (typeof cd !== "object" || typeof cd.id !== "string" || !/^[a-z][a-z0-9_]*$/.test(cd.id)) {
+      errores.push("«condicion_documento.id» debe ser un identificador válido en minúsculas y guiones bajos.");
+    }
+    if (typeof cd.pregunta !== "string" || cd.pregunta.trim().length < 10) {
+      errores.push("«condicion_documento.pregunta» es obligatoria (mínimo 10 caracteres).");
+    }
+    if (!Array.isArray(cd.bloquea_si) || cd.bloquea_si.length < 1 || cd.bloquea_si.some((x) => !RESPUESTAS_COND.has(x))) {
+      errores.push("«condicion_documento.bloquea_si» debe usar valores en: si, no, no_se.");
+    }
+    if (typeof cd.mensaje_bloqueo !== "string" || cd.mensaje_bloqueo.trim().length < 10) {
+      errores.push("«condicion_documento.mensaje_bloqueo» es obligatorio.");
+    }
+  }
+
   // 3. Cuerpo y marcas [[...]]
   if (!doc.cuerpo || doc.cuerpo.length < 40) {
     errores.push("El cuerpo del documento está vacío o es demasiado breve.");
   }
 
   const usadas = new Set();
-  for (const match of doc.cuerpo.matchAll(/\[\[(?:(casilla|si):)?([a-z][a-z0-9_]*)\]\]/g)) {
+  for (const match of doc.cuerpo.matchAll(/\[\[(?:(casilla|si|si_condicion):)?([a-z][a-z0-9_]*)\]\]/g)) {
     const prefijo = match[1] || "";
     const id = match[2];
     if (!prefijo && MARCAS_RESERVADAS.has(id)) continue;
+    if (prefijo === "si_condicion") {
+      if (!RESPUESTAS_COND.has(id)) {
+        errores.push(`Valor inválido en marca «${match[0]}»: use si, no o no_se.`);
+      }
+      if (!m.condicion_documento) {
+        errores.push(`La marca «${match[0]}» requiere declarar «condicion_documento» en la ficha.`);
+      }
+      continue;
+    }
     if (!ids.has(id)) {
       errores.push(`Marca huérfana en el cuerpo: «${match[0]}» no está declarada en «campos».`);
       continue;
@@ -168,10 +194,13 @@ export function validarDocumento(contenidoMd, nombreArchivo = "<memoria>") {
     usadas.add(id);
   }
 
-  // Bloques [[solo_en_blanco]]...[[/solo_en_blanco]] equilibrados
+  // Bloques [[solo_en_blanco]] y [[si_condicion:...]] equilibrados
   const aperturas = (doc.cuerpo.match(/\[\[solo_en_blanco\]\]/g) || []).length;
   const cierres = (doc.cuerpo.match(/\[\[\/solo_en_blanco\]\]/g) || []).length;
   if (aperturas !== cierres) errores.push("Los bloques [[solo_en_blanco]]…[[/solo_en_blanco]] no están equilibrados.");
+  const apCond = (doc.cuerpo.match(/\[\[si_condicion:(?:si|no|no_se)\]\]/g) || []).length;
+  const ciCond = (doc.cuerpo.match(/\[\[\/si_condicion\]\]/g) || []).length;
+  if (apCond !== ciCond) errores.push("Los bloques [[si_condicion:...]]…[[/si_condicion]] no están equilibrados.");
 
   // minimo_casillas debe apuntar a un grupo con casillas
   if (m.minimo_casillas) {

@@ -355,8 +355,8 @@ export async function generarPdfDocumento(doc, respuestas = {}, opciones = {}) {
       }
       // Evitar encabezado huérfano antes de una lista numerada o de casillas
       const sig = bloques[bi + 1]?.tipo === "espacio" ? bloques[bi + 2] : bloques[bi + 1];
-      if (sig && (sig.tipo === "lista_numerada" || sig.tipo === "casillas") && b.texto.length < 90) {
-        asegurarEspacio(82);
+      if (sig && (sig.tipo === "lista_numerada" || sig.tipo === "casillas") && b.texto.length < 140) {
+        asegurarEspacio(88);
       }
       dibujarParrafo(b.texto, { justificar: !esCorto, margenInferior: esCorto ? 1.8 : 4.0 });
     }

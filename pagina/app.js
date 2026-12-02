@@ -54,7 +54,7 @@ function construirPromptIaExterna(doc, mdCrudo) {
     "Reglas obligatorias que debes cumplir:",
     "1. Hazme preguntas claras, de a pocas por turno, sobre los campos que falten a partir de lo que yo te cuente.",
     "2. Si un campo tiene «sensible: true» (como la cédula), NUNCA me lo pidas: deja el espacio en blanco para que yo lo escriba a mano.",
-    "3. Si un campo tiene «condicion_previa» (por ejemplo, si el familiar firmó como garante o codeudor), pregúntamelo ANTES de marcar esa casilla y respeta su regla de bloqueo o advertencia.",
+    "3. Si la plantilla declara «condicion_documento» o algún campo tiene «condicion_previa» (por ejemplo, si la persona firmó como garante o codeudor), pregúntamelo ANTES de continuar y respeta su regla de bloqueo o advertencia (y si respondo «no sé», jamás afirmes categóricamente que no tengo relación con la deuda).",
     "4. Conserva intacto el texto jurídico y el fundamento legal de la plantilla; no inventes artículos ni hechos.",
     "5. Al final, entrégame la carta lista para copiar o imprimir y el texto breve para enviarla por correo.",
     "",
@@ -66,6 +66,13 @@ function construirPromptIaExterna(doc, mdCrudo) {
 function construirPasos(doc) {
   const campos = (doc.meta.campos || []).filter((c) => !c.sensible && c.tipo !== "derivado");
   const pasos = [];
+  if (doc.meta.condicion_documento) {
+    pasos.push({
+      tipo: "condicion_documento",
+      grupo: "Verificación previa",
+      condicion: doc.meta.condicion_documento,
+    });
+  }
   // Un paso por cada grupo de casillas (p. ej., «Hechos ocurridos» y «Anexos»).
   const gruposInsertados = new Set();
 
@@ -599,6 +606,94 @@ function renderResumen() {
   }
 }
 
+function renderPasoCondicionDocumento(paso, numPaso, totalPasos) {
+  const cd = paso.condicion;
+  const pct = Math.round((numPaso / totalPasos) * 100);
+  const respPrev = estado.respuestasPrevias[cd.id] || "";
+  const ev = evaluarCondicionPrevia({ condicion_previa: cd }, respPrev);
+  const altItem = cd.plantilla_alternativa
+    ? estado.catalogo.find((x) => x.id === cd.plantilla_alternativa)
+    : null;
+
+  appEl.innerHTML = `
+    <section class="panel">
+      <div class="progreso-cab">
+        <span class="progreso-grupo">${escaparHtml(paso.grupo)}</span>
+        <span>Paso ${numPaso} de ${totalPasos}</span>
+      </div>
+      <div class="progreso-pista" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progreso-relleno" id="barra-progreso"></div>
+      </div>
+
+      <h2>${escaparHtml(cd.titulo || "Verificación previa")}</h2>
+      <p class="campo-etiqueta">${escaparHtml(cd.pregunta)}</p>
+      ${cd.ayuda ? `<p class="campo-ayuda">${escaparHtml(cd.ayuda)}</p>` : ""}
+
+      <div class="opciones-btn">
+        <button type="button" class="opcion-btn" data-doc-cond="no" aria-pressed="${respPrev === "no" ? "true" : "false"}">No firmé</button>
+        <button type="button" class="opcion-btn" data-doc-cond="si" aria-pressed="${respPrev === "si" ? "true" : "false"}">Sí firmé</button>
+        <button type="button" class="opcion-btn" data-doc-cond="no_se" aria-pressed="${respPrev === "no_se" ? "true" : "false"}">No estoy seguro</button>
+      </div>
+
+      ${ev.bloqueado ? `<div class="nota-bloqueo" role="alert">${escaparHtml(ev.advertencia)}</div>` : ""}
+      ${ev.bloqueado && altItem ? `
+        <div class="acciones-pila">
+          <button type="button" class="btn btn-secundario" id="btn-cambiar-alternativa">${escaparHtml(cd.etiqueta_alternativa || altItem.titulo)}</button>
+        </div>
+      ` : ""}
+      ${!ev.bloqueado && ev.advertencia ? `<div class="nota-advertencia">${escaparHtml(ev.advertencia)}</div>` : ""}
+      ${estado.errorActual ? `<p class="error-campo" role="alert">${escaparHtml(estado.errorActual)}</p>` : ""}
+
+      <div class="acciones-fila">
+        <button type="button" class="btn btn-sutil" id="btn-atras">Atrás</button>
+        <button type="button" class="btn btn-primario" id="btn-siguiente" ${ev.bloqueado ? "disabled" : ""}>Siguiente</button>
+      </div>
+    </section>
+  `;
+
+  const barraEl = document.getElementById("barra-progreso");
+  if (barraEl) barraEl.style.transform = `scaleX(${pct / 100})`;
+
+  appEl.querySelectorAll("[data-doc-cond]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      estado.respuestasPrevias[cd.id] = btn.dataset.docCond;
+      estado.errorActual = "";
+      render();
+    });
+  });
+
+  const btnAlt = document.getElementById("btn-cambiar-alternativa");
+  if (btnAlt && altItem) {
+    btnAlt.addEventListener("click", async () => {
+      await cargarPlantilla(altItem);
+      render();
+    });
+  }
+
+  document.getElementById("btn-atras").addEventListener("click", () => {
+    estado.errorActual = "";
+    estado.pasoIdx = anteriorPasoIndice(estado.pasoIdx);
+    render();
+  });
+
+  document.getElementById("btn-siguiente").addEventListener("click", () => {
+    if (!estado.respuestasPrevias[cd.id]) {
+      estado.errorActual = "Elija una opción para continuar.";
+      render();
+      return;
+    }
+    const check = evaluarCondicionPrevia({ condicion_previa: cd }, estado.respuestasPrevias[cd.id]);
+    if (check.bloqueado) {
+      estado.errorActual = check.advertencia;
+      render();
+      return;
+    }
+    estado.errorActual = "";
+    estado.pasoIdx = siguientePasoIndice(estado.pasoIdx);
+    render();
+  });
+}
+
 function render() {
   if (!estado.doc) {
     appEl.innerHTML = `<section class="panel"><p class="texto-suave">Cargando documento…</p></section>`;
@@ -617,7 +712,9 @@ function render() {
   const numPaso = visibles.indexOf(paso) + 1;
   const totalPasos = visibles.length;
 
-  if (paso.tipo === "grupo_casillas") {
+  if (paso.tipo === "condicion_documento") {
+    renderPasoCondicionDocumento(paso, numPaso, totalPasos);
+  } else if (paso.tipo === "grupo_casillas") {
     renderPasoCasillas(paso, numPaso, totalPasos);
   } else {
     renderPasoCampo(paso, numPaso, totalPasos);

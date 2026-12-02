@@ -28,7 +28,8 @@ Proyecto abierto impulsado por el Estudio del abogado **Fabrizio Zavala** ([fabr
 
 | País | Plantilla | Base legal |
 |---|---|---|
-| EC | [`plantillas/ec/carta-cese-cobranza-abusiva.md`](plantillas/ec/carta-cese-cobranza-abusiva.md) | LODC arts. 47 y 49 (RO S-1, 11-II-2022), COMF art. 158.1, LOPDP arts. 7, 10, 15 y 16, Resolución SPDP-SPD-2026-0052-R |
+| EC | [`plantillas/ec/carta-cese-cobranza-abusiva.md`](plantillas/ec/carta-cese-cobranza-abusiva.md) | LODC arts. 47 y 49 (RO S-1, 11-II-2022), COMF art. 158.1, LOPDP arts. 7, 10, 15 y 16, Resolución SPDP-SPD-2026-0052-R (firmada el 25-XI-2026; pendiente de publicación en el RO) |
+| EC | [`plantillas/ec/carta-tercero-cese-cobranza.md`](plantillas/ec/carta-tercero-cese-cobranza.md) | LOPDP arts. 7, 10, 13, 15 y 16 (RO 5S-459, 26-V-2021), LODC art. 49 (RO S-1, 11-II-2022), Resolución SPDP-SPD-2026-0052-R arts. 11 y 13 (firmada el 25-XI-2026; pendiente de publicación en el RO) |
 
 ---
 

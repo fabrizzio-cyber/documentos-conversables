@@ -1,12 +1,20 @@
 {
-  "version": "2026-12-01",
+  "version": "2026-12-02",
   "plantillas": [
     {
       "id": "carta-cese-cobranza-abusiva",
       "pais": "EC",
       "titulo": "Carta para frenar la cobranza abusiva",
-      "resumen": "Exija por escrito el cese de llamadas fuera de horario, cobros a familiares o terceros y cargos indebidos, con base en la normativa vigente del Ecuador.",
+      "resumen": "Si usted es el titular de la deuda: exija por escrito el cese de llamadas fuera de horario, cobros a familiares o terceros y cargos que no constan en el contrato.",
       "ruta": "../plantillas/ec/carta-cese-cobranza-abusiva.md",
+      "tiempo_estimado": "1 a 2 minutos"
+    },
+    {
+      "id": "carta-tercero-cese-cobranza",
+      "pais": "EC",
+      "titulo": "Carta para que dejen de llamarle por una deuda que no es suya",
+      "resumen": "Si le llaman o escriben a usted por la deuda de un familiar o de otra persona: ejerza sus derechos de oposición, eliminación de datos y acceso al origen de la información.",
+      "ruta": "../plantillas/ec/carta-tercero-cese-cobranza.md",
       "tiempo_estimado": "1 a 2 minutos"
     }
   ]

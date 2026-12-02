@@ -131,7 +131,8 @@ async function ejecutarHerramienta(nombre, args = {}) {
       version: p.doc.meta.version,
       aviso: p.doc.meta.aviso,
       base_legal: p.doc.meta.base_legal,
-      regla_privacidad: "JAMAŚ solicite al usuario los campos marcados con sensible: true; se dejan en blanco para completar a mano.",
+      condicion_documento: p.doc.meta.condicion_documento || null,
+      regla_privacidad: "JAMÁS solicite al usuario los campos marcados con sensible: true; se dejan en blanco para completar a mano.",
       campos: p.doc.meta.campos,
     };
     return { content: [{ type: "text", text: JSON.stringify(resumen, null, 2) }] };
@@ -141,16 +142,19 @@ async function ejecutarHerramienta(nombre, args = {}) {
     const p = buscarPorId(args.id);
     if (!p) throw new Error(`Plantilla no encontrada: ${args.id}`);
     const val = validarRespuestas(p.doc, args.respuestas || {}, args.respuestas_previas || {});
-    const cuerpoLimpio = resolverCuerpo(p.doc, val.valores, { modoEnBlanco: false, marcarAcroForm: false })
-      .replace(/<<BOX:1>>/g, "[X]")
-      .replace(/<<BOX:0>>/g, "[ ]")
-      .replace(/&nbsp;/g, "");
-    const correo = resolverCorreoSugerido(p.doc, val.valores);
+    const cuerpoLimpio = val.bloqueadoDocumento
+      ? ""
+      : resolverCuerpo(p.doc, val.valores, { modoEnBlanco: false, marcarAcroForm: false })
+          .replace(/<<BOX:1>>/g, "[X]")
+          .replace(/<<BOX:0>>/g, "[ ]")
+          .replace(/&nbsp;/g, "");
+    const correo = val.bloqueadoDocumento ? { asunto: "", cuerpo: "" } : resolverCorreoSugerido(p.doc, val.valores);
     return {
       content: [{
         type: "text",
         text: JSON.stringify({
           valido: val.valido,
+          bloqueado_documento: val.bloqueadoDocumento,
           errores: val.errores,
           advertencias: val.advertencias,
           documento_markdown: cuerpoLimpio,
@@ -173,6 +177,9 @@ async function ejecutarHerramienta(nombre, args = {}) {
       respuestasPrevias: args.respuestas_previas || {},
       modoEnBlanco: Boolean(args.modo_en_blanco),
     });
+    if (!args.modo_en_blanco && res.validacion.bloqueadoDocumento) {
+      throw new Error(res.validacion.errores[0]?.mensaje || "Este modelo no aplica según la verificación previa.");
+    }
     fs.mkdirSync(path.dirname(salida), { recursive: true });
     fs.writeFileSync(salida, res.bytes);
     return {

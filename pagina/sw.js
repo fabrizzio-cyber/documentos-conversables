@@ -1,4 +1,4 @@
-const CACHE = "doc-conv-v3";
+const CACHE = "doc-conv-v4";
 const ACTIVOS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const ACTIVOS = [
   "./iconos/avatar-512.png",
   "./iconos/marca-z-reducida.svg",
   "../plantillas/ec/carta-cese-cobranza-abusiva.md",
+  "../plantillas/ec/carta-tercero-cese-cobranza.md",
   "../motor/parser.mjs",
   "../motor/pdf.mjs",
   "../motor/vendor/pdf-bundle.mjs",

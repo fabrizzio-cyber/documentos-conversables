@@ -36,6 +36,7 @@ De esa **única fuente** salen automáticamente:
 | `[[casilla:id]]` | Dibuja una casilla marcada (`☑` / vectorial) si `id` es verdadero, o vacía (`☐`) si es falso. |
 | `[[solo_en_blanco]]...[[/solo_en_blanco]]` | Fragmento que solo aparece en el modelo en blanco (p. ej., «marque las que correspondan»). |
 | `[[si:id]]...[[/si]]` | Opcional: muestra el fragmento interior solo si el campo `id` tiene valor (útil para detalles opcionales como el parentesco cuando la casilla está marcada). |
+| `[[si_condicion:valor]]...[[/si_condicion]]` | Muestra el fragmento según la respuesta de `condicion_documento` (`no` o `no_se`), permitiendo evitar afirmaciones categóricas cuando la persona respondió «no estoy seguro». En el modelo en blanco se usa la variante `no`. |
 
 ## Documento llenado frente a modelo en blanco
 

@@ -368,6 +368,27 @@ export function validarRespuestas(doc, respuestas = {}, respuestasPrevias = {}, 
     }
   }
 
+  // Compuerta previa a nivel de documento (p. ej., verificar si el tercero firmó como garante)
+  let bloqueadoDocumento = false;
+  const condDoc = doc.meta.condicion_documento;
+  if (condDoc) {
+    const respDoc = String(respuestasPrevias[condDoc.id] || respuestasPrevias._documento || "").toLowerCase();
+    valores._condicion_documento = respDoc;
+    if (!modoEnBlanco) {
+      if (!respDoc) {
+        errores.push({ campo: `_condicion:${condDoc.id}`, mensaje: "Responda primero la verificación previa antes de continuar." });
+      } else {
+        const evDoc = evaluarCondicionPrevia({ condicion_previa: condDoc }, respDoc);
+        if (evDoc.bloqueado) {
+          bloqueadoDocumento = true;
+          errores.push({ campo: `_condicion:${condDoc.id}`, mensaje: evDoc.advertencia });
+        } else if (evDoc.advertencia) {
+          advertencias.push({ campo: condDoc.id, mensaje: evDoc.advertencia });
+        }
+      }
+    }
+  }
+
   // Mínimo de casillas marcadas en un grupo (p. ej., al menos un hecho en la carta llena)
   const minimo = doc.meta.minimo_casillas;
   if (!modoEnBlanco && minimo && minimo.grupo && Number(minimo.cantidad) > 0) {
@@ -389,7 +410,7 @@ export function validarRespuestas(doc, respuestas = {}, respuestasPrevias = {}, 
     }
   }
 
-  return { valido: errores.length === 0, errores, advertencias, valores };
+  return { valido: errores.length === 0, bloqueadoDocumento, errores, advertencias, valores };
 }
 
 /**
@@ -402,6 +423,12 @@ export function resolverCuerpo(doc, valores, { modoEnBlanco = false, marcarAcroF
 
   // 0. Fragmentos solo para el modelo en blanco: [[solo_en_blanco]]...[[/solo_en_blanco]]
   texto = texto.replace(/\[\[solo_en_blanco\]\]([\s\S]*?)\[\[\/solo_en_blanco\]\]/g, (_, contenido) => (modoEnBlanco ? contenido : ""));
+
+  // 0b. Variantes según condicion_documento: [[si_condicion:no]]...[[/si_condicion]]
+  const condVal = modoEnBlanco ? "no" : String(valores._condicion_documento || "no").toLowerCase();
+  texto = texto.replace(/\[\[si_condicion:(si|no|no_se)\]\]([\s\S]*?)\[\[\/si_condicion\]\]/g, (_, esperado, contenido) =>
+    condVal === esperado ? contenido : ""
+  );
 
   // 1. Condicionales [[si:id]]...[[/si]]
   texto = texto.replace(/\[\[si:([a-z][a-z0-9_]*)\]\]([\s\S]*?)\[\[\/si\]\]/g, (_, id, contenido) => {
