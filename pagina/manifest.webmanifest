@@ -1,0 +1,25 @@
+{
+  "name": "Documentos conversables · Fabrizio Zavala",
+  "short_name": "Documentos FZ",
+  "description": "Llene modelos jurídicos gratuitos paso a paso desde su teléfono, sin servidor y sin enviar datos personales.",
+  "start_url": "./index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#F6F5F1",
+  "theme_color": "#2B3357",
+  "lang": "es-EC",
+  "icons": [
+    {
+      "src": "./iconos/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./iconos/avatar-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

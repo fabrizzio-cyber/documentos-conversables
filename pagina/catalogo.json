@@ -1,0 +1,13 @@
+{
+  "version": "2026-12-01",
+  "plantillas": [
+    {
+      "id": "carta-cese-cobranza-abusiva",
+      "pais": "EC",
+      "titulo": "Carta para frenar la cobranza abusiva",
+      "resumen": "Exija por escrito el cese de llamadas fuera de horario, cobros a familiares o terceros y cargos indebidos, con base en la normativa vigente del Ecuador.",
+      "ruta": "../plantillas/ec/carta-cese-cobranza-abusiva.md",
+      "tiempo_estimado": "1 a 2 minutos"
+    }
+  ]
+}

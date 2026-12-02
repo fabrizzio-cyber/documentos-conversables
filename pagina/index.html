@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2B3357">
+  <meta name="description" content="Llene documentos jurídicos gratuitos paso a paso desde su teléfono, sin servidor, sin cookies y sin compartir datos sensibles.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self';">
+  <title>Documentos conversables · Fabrizio Zavala</title>
+  <link rel="icon" type="image/png" href="./iconos/favicon-32.png">
+  <link rel="apple-touch-icon" href="./iconos/apple-touch-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="contenedor barra-int">
+      <button type="button" class="marca-btn" id="btn-inicio" aria-label="Volver al inicio">
+        <img src="./iconos/marca-z-reducida.svg" alt="" width="28" height="28" class="marca-iso">
+        <span class="marca-txt">
+          <strong>Fabrizio Zavala</strong>
+          <small>Documentos conversables</small>
+        </span>
+      </button>
+      <span class="insignia-privacidad" title="Todo ocurre en su navegador; ningún dato sale de su dispositivo">100 % en su teléfono</span>
+    </div>
+  </header>
+
+  <main class="contenedor principal" id="app" aria-live="polite">
+    <noscript>
+      <section class="panel">
+        <h1>Se requiere JavaScript</h1>
+        <p>Esta herramienta funciona completamente en su dispositivo sin enviar datos a ningún servidor. Active JavaScript para llenar y descargar su documento.</p>
+      </section>
+    </noscript>
+  </main>
+
+  <dialog class="modal-ia" id="modal-ia" aria-labelledby="modal-ia-titulo">
+    <div class="modal-cuerpo">
+      <div class="modal-cabecera">
+        <h2 id="modal-ia-titulo">Llenar con ChatGPT, Claude u otra IA</h2>
+        <button type="button" class="btn-cerrar" id="btn-cerrar-ia" aria-label="Cerrar">×</button>
+      </div>
+      <p class="texto-suave">
+        Copie las instrucciones con la plantilla o descargue el archivo <code>.md</code>, péguelo en su asistente de IA favorito y cuéntele su caso con sus palabras. La plantilla ya le indica a la IA que respete las condiciones legales y <strong>nunca le pida su cédula</strong>.
+      </p>
+      <div class="acciones-pila">
+        <button type="button" class="btn btn-primario" id="btn-copiar-ia">Copiar instrucciones + plantilla</button>
+        <button type="button" class="btn btn-secundario" id="btn-descargar-md">Descargar archivo .md</button>
+      </div>
+      <p class="estado-copia" id="estado-copia-ia" role="status"></p>
+      <details class="bloque-codigo">
+        <summary>Ver texto de la plantilla (.md)</summary>
+        <pre id="pre-md-ia"></pre>
+      </details>
+    </div>
+  </dialog>
+
+  <footer class="pie">
+    <div class="contenedor pie-int">
+      <p>Modelos referenciales gratuitos, procesados localmente sin servidor, sin cookies y sin rastreo.</p>
+      <p>Estudio del abogado Fabrizio Zavala · <a href="https://fabriziozavala.com" target="_blank" rel="noopener noreferrer">fabriziozavala.com</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
