@@ -1,21 +1,35 @@
-MIT License
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007 (GNU AGPL-3.0)
 
-Copyright (c) 2026 Estudio Jurídico Fabrizio Zavala
+Copyright (c) 2026 Estudio Jurídico Fabrizio Zavala (fabriziozavala.com)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Este programa es software libre: puede redistribuirlo y/o modificarlo bajo los
+términos de la Licencia Pública General de Affero de GNU publicada por la Free
+Software Foundation, versión 3 de la Licencia (o, a su elección, cualquier
+versión posterior).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA
+GARANTÍA; ni siquiera la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA
+UN PROPÓSITO PARTICULAR. Consulte la Licencia Pública General de Affero de GNU
+para más detalles.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Principio de libertad permanente (copyleft fuerte para web y red):
+- Si modifica este código y lo redistribuye o lo ofrece como servicio en red
+  (web, API o asistente), debe poner a disposición pública el código fuente
+  correspondiente bajo esta misma licencia GNU AGPL-3.0.
+- Debe conservar el aviso de autoría original del Estudio Jurídico Fabrizio
+  Zavala (fabriziozavala.com).
+
+Alcance:
+- Esta licencia aplica al código fuente del repositorio (`estandar/validar.mjs`,
+  `motor/parser.mjs`, `motor/pdf.mjs`, `pagina/`, `conector-ia/`, `pruebas/`).
+- Las plantillas jurídicas, la especificación y la skill se rigen por Creative
+  Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional
+  (CC BY-NC-SA 4.0), detallada en `LICENSE-CONTENIDO`.
+- Los componentes de terceros empaquetados localmente (`pdf-lib` y
+  `@pdf-lib/fontkit` bajo licencia MIT; fuentes *Charis SIL* y *Montserrat* bajo
+  SIL OFL 1.1) conservan sus licencias originales, detalladas en
+  `THIRD-PARTY-NOTICES.md`.
+
+Texto legal completo oficial de GNU AGPL-3.0:
+https://www.gnu.org/licenses/agpl-3.0.txt

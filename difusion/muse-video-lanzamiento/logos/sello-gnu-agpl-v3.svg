@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 52" role="img" aria-label="Licencia GNU AGPL-3.0">
+  <rect x="1" y="1" width="258" height="50" rx="8" fill="#0E1F33" stroke="#B8934A" stroke-width="1.5"/>
+  <rect x="1" y="1" width="66" height="50" rx="8" fill="#F5F2EB"/>
+  <rect x="55" y="1" width="12" height="50" fill="#F5F2EB"/>
+  <text x="34" y="32" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="17" font-weight="800" fill="#0E1F33">GNU</text>
+  <text x="80" y="23" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#F5F2EB" letter-spacing="0.4">AGPL-3.0</text>
+  <text x="80" y="39" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="#D9CFB8">Código abierto · Siempre libre</text>
+</svg>

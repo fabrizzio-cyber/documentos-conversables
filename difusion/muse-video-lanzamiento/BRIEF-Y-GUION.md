@@ -57,11 +57,24 @@
 | **00:05 – 00:13** | *«En el estudio de Fabrizio Zavala creamos Documentos Conversables: una herramienta gratuita para generar su carta legal formal en menos de dos minutos.»* | **Documentos Conversables**<br>Gratis · 2 minutos | `soporte-01-portada.jpg` a pantalla completa + **SARA en tercio inferior** (recorte limpio sobre el espacio marino vacío). |
 | **00:13 – 00:23** | *«Elige su caso, responde preguntas simples paso a paso —directo en su teléfono, o incluso con ChatGPT o Claude— y descarga su PDF listo para firmar y enviar.»* | **1. Elija su caso**<br>**2. Responda paso a paso**<br>**3. Descargue su PDF** | `soporte-02-preguntas.jpg` con leve zoom lento hacia el teléfono y el sello *«Compatible con ChatGPT y Claude»* + **SARA en tercio inferior**. |
 | **00:23 – 00:32** | *«Lo mejor: sus datos nunca salen de su celular, no necesita registrarse y hasta incluir su cédula es opcional.»* | **100 % en su teléfono**<br>Sin servidores · Sin registro | `soporte-03-privacidad-pdf.jpg` mostrando escudo/candado local y la carta formal emergiendo + **SARA en tercio inferior**. |
-| **00:32 – 00:38** | *«Gratis, privado y de código abierto. Pruébelo en el enlace de nuestra bio o escríbanos COBRANZA.»* | **fabriziozavala.com**<br>Escriba **COBRANZA** | `soporte-04-cierre.jpg` con los 3 pilares (App local / ChatGPT-Claude / Código abierto) + **SARA en tercio inferior** cerrando con gesto hacia el CTA. |
+| **00:32 – 00:38** | *«Gratis, privado y de código abierto. Pruébelo en el enlace de nuestra bio o escríbanos COBRANZA.»* | **fabriziozavala.com**<br>Escriba **COBRANZA**<br>*(tira de sellos: Estudio + CC BY-NC-SA 4.0 + GNU AGPL-3.0 + MIT)* | `soporte-04-cierre.jpg` con los 3 pilares + **logotipo del Estudio Fabrizio Zavala** (`logo-fabrizio-zavala-negativo.svg`) en cabecera y **sellos de licencias abiertas** (`sello-cc-by-nc-sa-4.0.svg`, `sello-gnu-agpl-v3.svg`, `sello-mit-pdf.svg`) ordenados en fila limpia + **SARA en tercio inferior** cerrando con gesto hacia el CTA. |
 
 ---
 
-## 4. Imágenes de soporte incluidas en esta carpeta
+## 4. Logotipos y sellos de licencias abiertas (obligatorios en el montaje)
+
+En la carpeta `logos/` se entregan todos los archivos vectoriales (`.svg`) listos para Muse:
+
+1. **Estudio del abogado Fabrizio Zavala** (`logos/logo-fabrizio-zavala-negativo.svg` para fondos marinos y `logos/logo-fabrizio-zavala.svg` para fondos claros): colocar discreto en la apertura (`00:05–00:13`) y en la placa de cierre (`00:32–00:38`).
+2. **Creative Commons `CC BY-NC-SA 4.0`** (`logos/sello-cc-by-nc-sa-4.0.svg`): protege las cartas y guías jurídicas — uso gratuito, reconocimiento de autoría, prohibido lucrar (No Comercial) y cualquier mejora sigue siendo libre.
+3. **GNU `AGPL-3.0`** (`logos/sello-gnu-agpl-v3.svg`): licencia del código fuente propio — garantiza que el motor permanezca siempre libre y abierto.
+4. **Licencia `MIT`** (`logos/sello-mit-pdf.svg`): licencia abierta de los componentes de generación PDF local sin servidor (`pdf-lib`).
+
+> **Nota para Muse:** nombrar siempre estos sellos como **«licencias abiertas»** (nunca prometer que son certificaciones gubernamentales). En el texto de publicación (caption de TikTok/Reels), incluir: *«Proyecto abierto del Estudio del abogado Fabrizio Zavala · Licencias GNU AGPL-3.0 (código), CC BY-NC-SA 4.0 (textos, uso no comercial) y MIT (motor PDF local).»*
+
+---
+
+## 5. Imágenes de soporte incluidas en esta carpeta
 
 Todas comparten la paleta oficial (**marino `#0E1F33`**, **marfil `#F5F2EB`**, **oro mate `#B8934A`**) y dejan el **tercio inferior despejado** para superponer el avatar de SARA sin tapar ningún elemento:
 

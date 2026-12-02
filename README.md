@@ -10,7 +10,7 @@ Proyecto abierto impulsado por el Estudio del abogado **Fabrizio Zavala** ([fabr
 
 1. **Estándar `documento-conversable/1`** ([`estandar/ESPECIFICACION.md`](estandar/ESPECIFICACION.md) · [`estandar/esquema.json`](estandar/esquema.json) · [`estandar/validar.mjs`](estandar/validar.mjs)):
    - Cada modelo es **un solo archivo `.md`** (arriba su ficha YAML de campos, compuertas jurídicas y privacidad; abajo el texto con marcas `[[campo]]` y `[[casilla:id]]`).
-   - **Privacidad por diseño:** los campos `sensible: true` (como el número de cédula) jamás se piden en pantalla ni a la IA; el PDF deja un espacio editable (AcroForm) y una línea limpia para escribir a mano antes de firmar.
+   - **Privacidad por diseño:** en la PWA local todo ocurre dentro del dispositivo (la cédula es opcional y nunca se envía a ningún servidor); en asistentes de IA externos y en el servidor MCP, los campos `sensible: true` se bloquean por defecto para que nadie comparta su cédula con una IA externa y quedan como espacio editable (AcroForm) en el PDF.
    - **Compuertas jurídicas previas (`condicion_previa`):** antes de marcar una casilla delicada (por ejemplo, cobros a un familiar), el estándar obliga a verificar primero si esa persona firmó como garante o codeudor.
 2. **Página web instalable en el teléfono (PWA, sin servidor)** ([`pagina/`](pagina/)):
    - HTML5 + CSS + JavaScript puro, **cero CDN externos**, **cero cookies**, **cero analítica** y funcionamiento **100 % sin internet** tras la primera carga.
@@ -54,9 +54,11 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 ## Licencias y terceros empaquetados
 
-- **Código fuente** (`estandar/validar.mjs`, `motor/`, `pagina/`, `conector-ia/`, `pruebas/`): licencia **MIT** ([`LICENSE`](LICENSE)).
-- **Plantillas jurídicas, especificación y skill** (`plantillas/`, `estandar/ESPECIFICACION.md`, `skill-redaccion-juridica/`): **Creative Commons Atribución 4.0 Internacional (CC BY 4.0)** ([`LICENSE-CONTENIDO`](LICENSE-CONTENIDO)).
-- **Librerías empaquetadas localmente (sin CDN)** en `motor/vendor/`: `pdf-lib` (MIT) y `@pdf-lib/fontkit` (MIT).
+Este trabajo se comparte de forma abierta y gratuita para que **nadie lucre con él y cualquier mejora siga siendo siempre libre**:
+
+- **Código fuente propio** (`estandar/validar.mjs`, `motor/parser.mjs`, `motor/pdf.mjs`, `pagina/`, `conector-ia/`, `pruebas/`): licencia **GNU AGPL-3.0** ([`LICENSE`](LICENSE)).
+- **Plantillas jurídicas, especificación y skill** (`plantillas/`, `estandar/ESPECIFICACION.md`, `skill-redaccion-juridica/`): **Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (`CC BY-NC-SA 4.0`)** ([`LICENSE-CONTENIDO`](LICENSE-CONTENIDO)).
+- **Librerías empaquetadas localmente (sin CDN)** en `motor/vendor/`: `pdf-lib` (**MIT**) y `@pdf-lib/fontkit` (**MIT**) — ver [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 - **Tipografías empaquetadas localmente (sin CDN)** en `motor/fuentes/`: *Charis SIL* (SIL Open Font License 1.1) y *Montserrat* (SIL Open Font License 1.1).
 
 ---
@@ -70,7 +72,7 @@ An open, privacy-first specification for Spanish-language legal templates design
 - **Single source of truth:** one `.md` file with a YAML field schema (`estandar/esquema.json`) drives the offline phone UI, the branded AcroForm PDF generator (`motor/pdf.mjs`), and the zero-dependency MCP server (`conector-ia/servidor-mcp.mjs`).
 - **Privacy and legal guardrails by design:** sensitive fields (`sensible: true`, such as national ID numbers) are never requested in the UI or by AI—they remain blank AcroForm fields to complete by hand—and legal preconditions (`condicion_previa`, such as verifying guarantor status) gate checkboxes automatically.
 - **Legal writing skill:** `skill-redaccion-juridica/SKILL.md` provides reusable Latin American legal drafting discipline (concise lawyer prose, verifiable statutory citations, legislative amendment syntax, punctuation, and before/after examples).
-- **Licenses:** MIT for code (`LICENSE`), CC BY 4.0 for templates and skill (`LICENSE-CONTENIDO`).
+- **Licenses:** GNU AGPL-3.0 for code (`LICENSE`), CC BY-NC-SA 4.0 for templates and skill (`LICENSE-CONTENIDO`), and MIT for bundled PDF libraries (`THIRD-PARTY-NOTICES.md`).
 
 ---
 
