@@ -66,19 +66,21 @@ function construirPromptIaExterna(doc, mdCrudo) {
 function construirPasos(doc) {
   const campos = (doc.meta.campos || []).filter((c) => !c.sensible && c.tipo !== "derivado");
   const pasos = [];
-  const casillas = campos.filter((c) => c.tipo === "casilla");
-  let casillasInsertadas = false;
+  // Un paso por cada grupo de casillas (p. ej., «Hechos ocurridos» y «Anexos»).
+  const gruposInsertados = new Set();
 
   for (const c of campos) {
     if (c.tipo === "casilla") {
-      if (!casillasInsertadas) {
+      const grupo = c.grupo || "Hechos ocurridos";
+      if (!gruposInsertados.has(grupo)) {
+        const delGrupo = campos.filter((x) => x.tipo === "casilla" && (x.grupo || "Hechos ocurridos") === grupo);
         pasos.push({
           tipo: "grupo_casillas",
-          grupo: c.grupo || "Hechos ocurridos",
-          titulo: "¿Qué hechos han ocurrido en su caso?",
-          campos: casillas,
+          grupo,
+          titulo: delGrupo.find((x) => x.titulo_paso)?.titulo_paso || "¿Qué hechos han ocurrido en su caso?",
+          campos: delGrupo,
         });
-        casillasInsertadas = true;
+        gruposInsertados.add(grupo);
       }
       continue;
     }
@@ -211,7 +213,7 @@ function renderPortada() {
       <p class="estado-copia" id="estado-portada" role="status"></p>
 
       <details>
-        <summary>Base legal verificada (${doc.meta.pais} · versión ${escaparHtml(doc.meta.version)})</summary>
+        <summary>Base legal (${doc.meta.pais} · versión ${escaparHtml(doc.meta.version)})</summary>
         <ul class="lista-legal">${bases}</ul>
       </details>
     </section>
@@ -257,7 +259,7 @@ function renderPortada() {
 function renderPasoCampo(paso, numPaso, totalPasos) {
   const c = paso.campo;
   const valor = estado.respuestas[c.id] || "";
-  const tipoInput = c.tipo === "correo" ? "email" : c.tipo === "telefono" ? "tel" : c.tipo === "fecha" ? "date" : "text";
+  const tipoInput = c.tipo === "correo" ? "email" : c.tipo === "telefono" ? "tel" : c.tipo === "fecha" ? "date" : c.tipo === "mes" ? "month" : "text";
   const pct = Math.round((numPaso / totalPasos) * 100);
 
   appEl.innerHTML = `
@@ -330,16 +332,18 @@ function renderPasoCasillas(paso, numPaso, totalPasos) {
     const tienePrev = Boolean(c.condicion_previa);
     const respPrev = estado.respuestasPrevias[c.id] || "";
     const evPrev = tienePrev ? evaluarCondicionPrevia(c, respPrev) : { permitido: true, bloqueado: false, advertencia: "" };
+    // «Sí, ocurre» refleja lo que contestó la persona; si la casilla queda bloqueada, el aviso rojo explica por qué no se marca.
+    const dijoQueOcurre = Boolean(estado.respuestas[`_mostrar_prev_${c.id}`]) || marcada || Boolean(respPrev);
 
     if (tienePrev) {
       return `
         <div class="hecho-fila" data-campo="${escaparHtml(c.id)}">
           <div class="hecho-pregunta">${escaparHtml(c.pregunta)}</div>
           <div class="opciones-btn">
-            <button type="button" class="opcion-btn" data-casilla="${escaparHtml(c.id)}" data-val="si" aria-pressed="${marcada || respPrev ? "true" : "false"}">Sí, ocurre</button>
-            <button type="button" class="opcion-btn" data-casilla="${escaparHtml(c.id)}" data-val="no" aria-pressed="${!marcada && !respPrev && estado.respuestas[c.id] === false ? "true" : "false"}">No</button>
+            <button type="button" class="opcion-btn" data-casilla="${escaparHtml(c.id)}" data-val="si" aria-pressed="${dijoQueOcurre ? "true" : "false"}">Sí, ocurre</button>
+            <button type="button" class="opcion-btn" data-casilla="${escaparHtml(c.id)}" data-val="no" aria-pressed="${!dijoQueOcurre && estado.respuestas[c.id] === false ? "true" : "false"}">No</button>
           </div>
-          ${(marcada || respPrev || estado.respuestas[`_mostrar_prev_${c.id}`]) ? `
+          ${dijoQueOcurre ? `
             <div class="campo-ayuda mt-14">
               <strong>${escaparHtml(c.condicion_previa.pregunta)}</strong>
               <div class="opciones-btn">
@@ -358,6 +362,7 @@ function renderPasoCasillas(paso, numPaso, totalPasos) {
     return `
       <div class="hecho-fila" data-campo="${escaparHtml(c.id)}">
         <div class="hecho-pregunta">${escaparHtml(c.pregunta)}</div>
+        ${c.ayuda ? `<div class="campo-ayuda">${escaparHtml(c.ayuda)}</div>` : ""}
         <div class="opciones-btn">
           <button type="button" class="opcion-btn" data-casilla="${escaparHtml(c.id)}" data-val="si" aria-pressed="${marcada ? "true" : "false"}">Sí</button>
           <button type="button" class="opcion-btn" data-casilla="${escaparHtml(c.id)}" data-val="no" aria-pressed="${estado.respuestas[c.id] === false ? "true" : "false"}">No</button>
@@ -377,7 +382,7 @@ function renderPasoCasillas(paso, numPaso, totalPasos) {
       </div>
 
       <h2>${escaparHtml(paso.titulo)}</h2>
-      <p class="texto-suave">Marque solo lo que efectivamente ha ocurrido. Puede dejar en «No» lo que no aplique.</p>
+      <p class="texto-suave">${paso.grupo === "Hechos ocurridos" ? "Marque solo lo que efectivamente ha ocurrido. Puede dejar en «No» lo que no aplique." : "Conteste «Sí» solo si ya lo tiene."}</p>
 
       <div class="lista-hechos">${filasHtml}</div>
       ${estado.errorActual ? `<p class="error-campo" role="alert">${escaparHtml(estado.errorActual)}</p>` : ""}
@@ -441,6 +446,13 @@ function renderPasoCasillas(paso, numPaso, totalPasos) {
         render();
         return;
       }
+    }
+    const chequeoGrupo = validarRespuestas(estado.doc, estado.respuestas, estado.respuestasPrevias);
+    const errGrupo = chequeoGrupo.errores.find((e) => e.campo === `_grupo:${paso.grupo}`);
+    if (errGrupo) {
+      estado.errorActual = errGrupo.mensaje;
+      render();
+      return;
     }
     estado.errorActual = "";
     estado.pasoIdx = siguientePasoIndice(estado.pasoIdx);

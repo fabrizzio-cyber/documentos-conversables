@@ -34,7 +34,19 @@ De esa **única fuente** salen automáticamente:
 |---|---|
 | `[[id]]` | Inserta el valor del campo `id`. Si es `sensible: true`, deja línea en blanco / campo AcroForm. |
 | `[[casilla:id]]` | Dibuja una casilla marcada (`☑` / vectorial) si `id` es verdadero, o vacía (`☐`) si es falso. |
+| `[[solo_en_blanco]]...[[/solo_en_blanco]]` | Fragmento que solo aparece en el modelo en blanco (p. ej., «marque las que correspondan»). |
 | `[[si:id]]...[[/si]]` | Opcional: muestra el fragmento interior solo si el campo `id` tiene valor (útil para detalles opcionales como el parentesco cuando la casilla está marcada). |
+
+## Documento llenado frente a modelo en blanco
+
+- **Modelo en blanco:** muestra todas las casillas vacías y los fragmentos `[[solo_en_blanco]]`.
+- **Documento llenado:** solo constan los hechos que ocurrieron. Las líneas de casillas no marcadas se omiten, de modo que el escrito no afirma nada que la persona no haya confirmado (por ejemplo, un anexo que no tiene).
+- `minimo_casillas` (`grupo`, `cantidad`, `mensaje`) exige marcar al menos esa cantidad de casillas del grupo antes de generar el documento llenado.
+
+## Tipos de campo de fecha
+
+- `fecha`: día exacto (`AAAA-MM-DD` → «15 de octubre de 2026»).
+- `mes`: mes y año (`AAAA-MM` → «octubre de 2026»; si se entrega `AAAA-MM-DD` → «el 15 de octubre de 2026»). Úselo cuando la persona normalmente no recuerda el día exacto.
 
 ## Validación oficial
 

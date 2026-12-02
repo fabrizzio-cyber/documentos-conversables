@@ -28,6 +28,31 @@ export function formatearFechaLarga(fecha = new Date()) {
 }
 
 /**
+ * Formatea un campo `tipo: mes`.
+ *  - "AAAA-MM"     → "octubre de 2026"          (para «Desde octubre de 2026»)
+ *  - "AAAA-MM-DD"  → "el 15 de octubre de 2026"  (para «Desde el 15 de octubre de 2026»)
+ *  - texto libre (p. ej., lo que propone una IA: «octubre de 2026») se conserva tal cual.
+ * Devuelve { texto, valido }.
+ */
+export function formatearMes(valor) {
+  const t = String(valor || "").trim();
+  let m = t.match(/^(\d{4})-(\d{2})$/);
+  if (m) {
+    const mes = Number(m[2]);
+    if (mes < 1 || mes > 12) return { texto: t, valido: false };
+    return { texto: `${MESES_ES[mes - 1]} de ${m[1]}`, valido: true };
+  }
+  m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) {
+    const [a, mes, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const dt = new Date(a, mes - 1, d);
+    if (dt.getFullYear() !== a || dt.getMonth() !== mes - 1 || dt.getDate() !== d) return { texto: t, valido: false };
+    return { texto: `el ${d} de ${MESES_ES[mes - 1]} de ${a}`, valido: true };
+  }
+  return { texto: t, valido: true };
+}
+
+/**
  * Convierte un valor escalar YAML simple en su tipo nativo JS.
  */
 function parsearEscalar(crudo) {
@@ -315,7 +340,11 @@ export function validarRespuestas(doc, respuestas = {}, respuestasPrevias = {}, 
     }
 
     if (texto) {
-      if (campo.tipo === "fecha" && /^\d{4}-\d{2}-\d{2}$/.test(texto)) {
+      if (campo.tipo === "mes") {
+        const r = formatearMes(texto);
+        if (!r.valido) errores.push({ campo: campo.id, mensaje: `La fecha indicada en «${campo.etiqueta || campo.id}» no es válida.` });
+        valores[campo.id] = r.texto;
+      } else if (campo.tipo === "fecha" && /^\d{4}-\d{2}-\d{2}$/.test(texto)) {
         const [a, m, d] = texto.split("-").map(Number);
         const dt = new Date(a, m - 1, d);
         if (dt.getFullYear() !== a || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
@@ -336,6 +365,15 @@ export function validarRespuestas(doc, respuestas = {}, respuestasPrevias = {}, 
       }
     } else {
       valores[campo.id] = "";
+    }
+  }
+
+  // Mínimo de casillas marcadas en un grupo (p. ej., al menos un hecho en la carta llena)
+  const minimo = doc.meta.minimo_casillas;
+  if (!modoEnBlanco && minimo && minimo.grupo && Number(minimo.cantidad) > 0) {
+    const marcadas = (doc.meta.campos || []).filter((c) => c.tipo === "casilla" && c.grupo === minimo.grupo && valores[c.id]).length;
+    if (marcadas < Number(minimo.cantidad)) {
+      errores.push({ campo: `_grupo:${minimo.grupo}`, mensaje: minimo.mensaje || `Marque al menos ${minimo.cantidad} opción en «${minimo.grupo}».` });
     }
   }
 
@@ -362,6 +400,9 @@ export function validarRespuestas(doc, respuestas = {}, respuestasPrevias = {}, 
 export function resolverCuerpo(doc, valores, { modoEnBlanco = false, marcarAcroForm = false } = {}) {
   let texto = doc.cuerpo;
 
+  // 0. Fragmentos solo para el modelo en blanco: [[solo_en_blanco]]...[[/solo_en_blanco]]
+  texto = texto.replace(/\[\[solo_en_blanco\]\]([\s\S]*?)\[\[\/solo_en_blanco\]\]/g, (_, contenido) => (modoEnBlanco ? contenido : ""));
+
   // 1. Condicionales [[si:id]]...[[/si]]
   texto = texto.replace(/\[\[si:([a-z][a-z0-9_]*)\]\]([\s\S]*?)\[\[\/si\]\]/g, (_, id, contenido) => {
     const val = valores[id];
@@ -374,6 +415,12 @@ export function resolverCuerpo(doc, valores, { modoEnBlanco = false, marcarAcroF
     const marcada = !modoEnBlanco && Boolean(valores[id]);
     return marcada ? "<<BOX:1>>" : "<<BOX:0>>";
   });
+
+  // 2b. En el documento llenado solo constan los hechos que ocurrieron: se omiten las casillas no marcadas.
+  if (!modoEnBlanco) {
+    texto = texto.replace(/^-\s*<<BOX:0>>.*(?:\n|$)/gm, "");
+    texto = texto.replace(/\n{3,}/g, "\n\n");
+  }
 
   // 3. Campos [[id]]
   texto = texto.replace(/\[\[([a-z][a-z0-9_]*)\]\]/g, (_, id) => {

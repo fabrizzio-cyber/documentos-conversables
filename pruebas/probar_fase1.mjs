@@ -49,7 +49,7 @@ console.log("OK 2/5: 3/3 plantillas mal formadas rechazadas con motivos exactos.
 const doc = parsearDocumento(mdCarta);
 const baseFicticia = {
   ciudad: "Quito",
-  entidad: "Banco Ejemplo del Pacífico S. A.",
+  entidad: "Banco Ficticio de Prueba S. A.",
   numero_operacion: "OP-FICTICIA-001",
   nombre_afectado: "Ana María Ejemplo Prueba",
   cedula: "1799999999", // Intento deliberado de colar un dato sensible: DEBE ignorarse
@@ -79,7 +79,14 @@ assert.equal(vNo.valido, true);
 assert.equal(vNo.valores.llamadas_a_terceros, true);
 assert.equal(vNo.valores.parentesco_tercero, "madre y hermano");
 assert.equal(vNo.valores.fecha_larga, "1 de diciembre de 2026");
-assert.equal(vNo.valores.fecha_inicio_hechos, "10 de noviembre de 2026");
+assert.equal(vNo.valores.fecha_inicio_hechos, "el 10 de noviembre de 2026");
+{
+  // Tipo mes: «AAAA-MM» → «octubre de 2026»; mínimo de un hecho marcado
+  const soloMes = validarRespuestas(doc, { ...baseFicticia, fecha_inicio_hechos: "2026-10" }, { llamadas_a_terceros: "no" });
+  assert.equal(soloMes.valores.fecha_inicio_hechos, "octubre de 2026");
+  const sinHechos = validarRespuestas(doc, { ciudad: "Quito", entidad: "Banco Ficticio de Prueba S. A.", nombre_afectado: "Ana Prueba", fecha_inicio_hechos: "2026-10", correo_notificacion: "ana@example.com", telefono_notificacion: "0990000000" }, {});
+  assert.ok(sinHechos.errores.some((e) => e.campo === "_grupo:Hechos ocurridos"), "Debe exigir al menos un hecho marcado");
+}
 
 // Caso C: Garante = NO SÉ -> permite con advertencia de verificación previa
 const vNoSe = validarRespuestas(doc, baseFicticia, { llamadas_a_terceros: "no_se" }, { fechaReferencia: new Date(2026, 11, 1) });

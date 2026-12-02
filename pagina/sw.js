@@ -1,4 +1,4 @@
-const CACHE = "doc-conv-v1";
+const CACHE = "doc-conv-v3";
 const ACTIVOS = [
   "./",
   "./index.html",
@@ -22,7 +22,11 @@ const ACTIVOS = [
 
 self.addEventListener("install", (ev) => {
   ev.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ACTIVOS)).then(() => self.skipWaiting())
+    // cache: "reload" evita guardar copias viejas del caché HTTP del navegador al instalar una versión nueva.
+    // Regla: cada vez que cambie una plantilla, el motor o la página, se sube la versión de CACHE.
+    caches.open(CACHE)
+      .then((c) => c.addAll(ACTIVOS.map((u) => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 

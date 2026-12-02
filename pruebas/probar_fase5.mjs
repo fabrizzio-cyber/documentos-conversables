@@ -80,7 +80,10 @@ try {
 
   assert.equal(red.valido, true);
   assert.ok(!red.documento_markdown.includes("1799999999"), "MCP jamás debe incluir cédula sensible");
-  assert.ok(red.documento_markdown.includes("[ ] Comunicaciones para cobrar a personas"), "Con garante=si la casilla 1 debe quedar desmarcada");
+  assert.ok(!red.documento_markdown.includes("Comunicaciones para cobrar a personas"), "Con garante=si el hecho 1 no debe constar en la carta llenada");
+  assert.ok(!red.documento_markdown.includes("Adjunto el registro"), "Sin registro de llamadas la carta no debe afirmar el anexo");
+  assert.ok(!red.documento_markdown.includes("marque las que correspondan"), "La carta llenada no lleva instrucciones del modelo en blanco");
+  assert.ok(red.documento_markdown.includes("Desde el 12 de noviembre de 2026"), "Fecha exacta con artículo");
   assert.ok(red.documento_markdown.includes("[X] Llamadas o mensajes antes de las 7h00"), "Casilla fuera de horario debe quedar marcada");
   assert.ok(red.advertencias.length >= 1);
 
@@ -103,6 +106,18 @@ try {
   })).content[0].text);
   assert.equal(pdfRes.ok, true);
   assert.ok(fs.existsSync(tmpPdf) && fs.statSync(tmpPdf).size > 20000);
+
+  // No sobrescribe un archivo existente sin confirmación expresa
+  let textoRepetido = "";
+  try {
+    textoRepetido = JSON.stringify(await llamar("tools/call", {
+      name: "generar_pdf",
+      arguments: { id: "carta-cese-cobranza-abusiva", ruta_salida: tmpPdf, modo_en_blanco: true },
+    }));
+  } catch (e) {
+    textoRepetido = String(e.message);
+  }
+  assert.ok(/Ya existe un archivo/.test(textoRepetido), "Debe negarse a sobrescribir sin sobrescribir: true");
   fs.unlinkSync(tmpPdf);
 
   console.log("FASE_5_MCP_TODAS_LAS_PRUEBAS_OK");

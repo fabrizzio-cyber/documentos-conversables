@@ -108,6 +108,7 @@ const HERRAMIENTAS = [
         respuestas: { type: "object" },
         respuestas_previas: { type: "object" },
         modo_en_blanco: { type: "boolean" },
+        sobrescribir: { type: "boolean", description: "Solo con true reemplaza un archivo que ya exista en ruta_salida." },
       },
       additionalProperties: false,
     },
@@ -165,6 +166,9 @@ async function ejecutarHerramienta(nombre, args = {}) {
     if (!p) throw new Error(`Plantilla no encontrada: ${args.id}`);
     const salida = path.resolve(String(args.ruta_salida || ""));
     if (!salida.endsWith(".pdf")) throw new Error("ruta_salida debe terminar en .pdf");
+    if (fs.existsSync(salida) && args.sobrescribir !== true) {
+      throw new Error(`Ya existe un archivo en ${salida}. Elija otra ruta o confirme con sobrescribir: true.`);
+    }
     const res = await generarPdfDocumento(p.doc, args.respuestas || {}, {
       respuestasPrevias: args.respuestas_previas || {},
       modoEnBlanco: Boolean(args.modo_en_blanco),

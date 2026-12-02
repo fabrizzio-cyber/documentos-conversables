@@ -44,7 +44,11 @@
     },
     "idioma": {
       "type": "string",
-      "enum": ["es", "en", "zh"]
+      "enum": [
+        "es",
+        "en",
+        "zh"
+      ]
     },
     "version": {
       "type": "string",
@@ -52,7 +56,11 @@
     },
     "firma": {
       "type": "string",
-      "enum": ["persona_afectada", "partes", "abogado"],
+      "enum": [
+        "persona_afectada",
+        "partes",
+        "abogado"
+      ],
       "description": "Quién suscribe el documento final."
     },
     "aviso": {
@@ -85,7 +93,10 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "tipo"],
+        "required": [
+          "id",
+          "tipo"
+        ],
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -116,7 +127,16 @@
           },
           "tipo": {
             "type": "string",
-            "enum": ["texto", "fecha", "correo", "telefono", "casilla", "seleccion", "derivado"]
+            "enum": [
+              "texto",
+              "fecha",
+              "mes",
+              "correo",
+              "telefono",
+              "casilla",
+              "seleccion",
+              "derivado"
+            ]
           },
           "obligatorio": {
             "type": "boolean"
@@ -132,25 +152,53 @@
           },
           "opciones": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           },
           "condicion_previa": {
             "type": "object",
-            "required": ["pregunta", "bloquea_si", "mensaje_bloqueo"],
+            "required": [
+              "pregunta",
+              "bloquea_si",
+              "mensaje_bloqueo"
+            ],
             "additionalProperties": false,
             "properties": {
-              "pregunta": { "type": "string", "minLength": 10 },
+              "pregunta": {
+                "type": "string",
+                "minLength": 10
+              },
               "bloquea_si": {
                 "type": "array",
                 "minItems": 1,
-                "items": { "type": "string", "enum": ["si", "no", "no_se"] }
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "si",
+                    "no",
+                    "no_se"
+                  ]
+                }
               },
               "advierte_si": {
                 "type": "array",
-                "items": { "type": "string", "enum": ["si", "no", "no_se"] }
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "si",
+                    "no",
+                    "no_se"
+                  ]
+                }
               },
-              "mensaje_bloqueo": { "type": "string", "minLength": 10 },
-              "mensaje_advertencia": { "type": "string" }
+              "mensaje_bloqueo": {
+                "type": "string",
+                "minLength": 10
+              },
+              "mensaje_advertencia": {
+                "type": "string"
+              }
             }
           },
           "depende_de": {
@@ -160,13 +208,43 @@
           },
           "formula": {
             "type": "string",
-            "enum": ["fecha_larga_hoy", "mayusculas:entidad"],
+            "enum": [
+              "fecha_larga_hoy",
+              "mayusculas:entidad"
+            ],
             "description": "Regla determinista para campos de tipo derivado."
           },
           "patron": {
             "type": "string",
             "description": "Expresión regular opcional para validar el valor."
+          },
+          "titulo_paso": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Título del paso de la página cuando agrupa casillas del mismo «grupo»."
           }
+        }
+      }
+    },
+    "minimo_casillas": {
+      "type": "object",
+      "required": [
+        "grupo",
+        "cantidad"
+      ],
+      "additionalProperties": false,
+      "description": "Exige marcar al menos `cantidad` casillas del `grupo` en el documento llenado.",
+      "properties": {
+        "grupo": {
+          "type": "string"
+        },
+        "cantidad": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mensaje": {
+          "type": "string",
+          "maxLength": 200
         }
       }
     }

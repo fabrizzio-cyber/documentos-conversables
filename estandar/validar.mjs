@@ -18,7 +18,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parsearDocumento } from "../motor/parser.mjs";
 
-const TIPOS_VALIDOS = new Set(["texto", "fecha", "correo", "telefono", "casilla", "seleccion", "derivado"]);
+const TIPOS_VALIDOS = new Set(["texto", "fecha", "mes", "correo", "telefono", "casilla", "seleccion", "derivado"]);
+const MARCAS_RESERVADAS = new Set(["solo_en_blanco"]);
 const FIRMAS_VALIDAS = new Set(["persona_afectada", "partes", "abogado"]);
 const IDIOMAS_VALIDOS = new Set(["es", "en", "zh"]);
 const RESPUESTAS_COND = new Set(["si", "no", "no_se"]);
@@ -156,6 +157,7 @@ export function validarDocumento(contenidoMd, nombreArchivo = "<memoria>") {
   for (const match of doc.cuerpo.matchAll(/\[\[(?:(casilla|si):)?([a-z][a-z0-9_]*)\]\]/g)) {
     const prefijo = match[1] || "";
     const id = match[2];
+    if (!prefijo && MARCAS_RESERVADAS.has(id)) continue;
     if (!ids.has(id)) {
       errores.push(`Marca huérfana en el cuerpo: «${match[0]}» no está declarada en «campos».`);
       continue;
@@ -164,6 +166,20 @@ export function validarDocumento(contenidoMd, nombreArchivo = "<memoria>") {
       errores.push(`La marca «${match[0]}» apunta al campo «${id}», que no es de tipo «casilla».`);
     }
     usadas.add(id);
+  }
+
+  // Bloques [[solo_en_blanco]]...[[/solo_en_blanco]] equilibrados
+  const aperturas = (doc.cuerpo.match(/\[\[solo_en_blanco\]\]/g) || []).length;
+  const cierres = (doc.cuerpo.match(/\[\[\/solo_en_blanco\]\]/g) || []).length;
+  if (aperturas !== cierres) errores.push("Los bloques [[solo_en_blanco]]…[[/solo_en_blanco]] no están equilibrados.");
+
+  // minimo_casillas debe apuntar a un grupo con casillas
+  if (m.minimo_casillas) {
+    const g = m.minimo_casillas.grupo;
+    const n = (m.campos || []).filter((c) => c?.tipo === "casilla" && c.grupo === g).length;
+    if (!g || !(Number(m.minimo_casillas.cantidad) >= 1) || n < Number(m.minimo_casillas.cantidad)) {
+      errores.push(`«minimo_casillas» apunta al grupo «${g}», que no tiene suficientes casillas.`);
+    }
   }
 
   // Todo campo no derivado debe usarse en el cuerpo (salvo que alimente una fórmula derivada)
