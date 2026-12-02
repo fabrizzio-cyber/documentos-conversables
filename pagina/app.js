@@ -18,6 +18,7 @@ import { cargarFuentesCasa, generarPdfDocumento } from "../motor/pdf.mjs";
 
 const appEl = document.getElementById("app");
 const btnInicio = document.getElementById("btn-inicio");
+const btnBarraIa = document.getElementById("btn-barra-ia");
 const modalIa = document.getElementById("modal-ia");
 const btnCerrarIa = document.getElementById("btn-cerrar-ia");
 const btnCopiarIa = document.getElementById("btn-copiar-ia");
@@ -64,7 +65,7 @@ function construirPromptIaExterna(doc, mdCrudo) {
 }
 
 function construirPasos(doc) {
-  const campos = (doc.meta.campos || []).filter((c) => !c.sensible && c.tipo !== "derivado");
+  const campos = (doc.meta.campos || []).filter((c) => c.tipo !== "derivado");
   const pasos = [];
   if (doc.meta.condicion_documento) {
     pasos.push({
@@ -77,6 +78,22 @@ function construirPasos(doc) {
   const gruposInsertados = new Set();
 
   for (const c of campos) {
+    if (c.sensible) {
+      // En el generador 100 % local sin servidor, el dato sensible es OPCIONAL: el usuario decide
+      // si lo escribe para descargar su PDF listo o lo deja vacío para escribirlo a mano.
+      pasos.push({
+        tipo: "campo",
+        grupo: c.grupo || "Sus datos",
+        campo: {
+          ...c,
+          obligatorio: false,
+          pregunta: `¿Desea incluir su ${(c.etiqueta || c.id).toLowerCase()} en la carta? (opcional)`,
+          ayuda: "Este dato se procesa únicamente en su dispositivo: no se guarda ni se envía a ningún servidor. Si prefiere no escribirlo aquí, déjelo vacío y el PDF dejará el espacio listo para llenarlo a mano.",
+          ejemplo: c.id === "cedula" ? "Ej. 1712345678 (o déjelo vacío)" : "",
+        },
+      });
+      continue;
+    }
     if (c.tipo === "casilla") {
       const grupo = c.grupo || "Hechos ocurridos";
       if (!gruposInsertados.has(grupo)) {
@@ -208,12 +225,12 @@ function renderPortada() {
       <p class="texto-suave">${escaparHtml(item.resumen || doc.meta.subtitulo || "")}</p>
 
       <div class="nota-seguridad">
-        <strong>Privacidad real:</strong> sus datos nunca salen de este dispositivo. Por su seguridad, esta herramienta <strong>nunca le pedirá su número de cédula</strong>; el PDF deja ese espacio listo para escribirlo a mano o en su lector local antes de firmar.
+        <strong>100 % en su dispositivo:</strong> esta herramienta no graba información, no usa servidor y no comparte nada con terceros. Puede escribir su cédula de forma opcional para descargar el PDF completo, o dejarla en blanco para escribirla a mano.
       </div>
 
       <div class="acciones-pila">
         <button type="button" class="btn btn-primario" id="btn-empezar">Llenar paso a paso (${escaparHtml(item.tiempo_estimado || "1 minuto")})</button>
-        <button type="button" class="btn btn-secundario" id="btn-abrir-ia">¿Usa ChatGPT o Claude? Versión para IA</button>
+        <button type="button" class="btn btn-secundario" id="btn-abrir-ia">Llenar con ChatGPT o Claude (descargar / copiar para IA)</button>
         <button type="button" class="btn btn-sutil" id="btn-pdf-blanco">Descargar modelo en blanco (PDF rellenable)</button>
       </div>
 
@@ -318,7 +335,7 @@ function renderPasoCampo(paso, numPaso, totalPasos) {
     ev.preventDefault();
     const val = input.value.trim();
     estado.respuestas[c.id] = val;
-    const chequeo = validarRespuestas(estado.doc, estado.respuestas, estado.respuestasPrevias);
+    const chequeo = validarRespuestas(estado.doc, estado.respuestas, estado.respuestasPrevias, { permitirSensibles: true });
     const errCampo = chequeo.errores.find((e) => e.campo === c.id);
     if (errCampo) {
       estado.errorActual = errCampo.mensaje;
@@ -497,8 +514,9 @@ function renderVistaPreviaHtml(doc, valores) {
 
 function renderResumen() {
   const doc = estado.doc;
-  const val = validarRespuestas(doc, estado.respuestas, estado.respuestasPrevias);
+  const val = validarRespuestas(doc, estado.respuestas, estado.respuestasPrevias, { permitirSensibles: true });
   const correo = resolverCorreoSugerido(doc, val.valores);
+  const tieneCedula = Boolean(val.valores.cedula);
   const advertenciasHtml = val.advertencias.length
     ? val.advertencias.map((a) => `<div class="nota-advertencia">${escaparHtml(a.mensaje)}</div>`).join("")
     : "";
@@ -506,7 +524,9 @@ function renderResumen() {
   appEl.innerHTML = `
     <section class="panel">
       <h1>Su carta está lista</h1>
-      <p class="texto-suave">Revise el texto abajo. Al descargar el PDF, complete su número de cédula a mano o en el espacio editable del documento y fírmelo antes de presentarlo.</p>
+      <p class="texto-suave">${tieneCedula
+        ? "Revise el texto abajo. Descargue el PDF, imprímalo o fírmelo electrónicamente antes de presentarlo."
+        : "Revise el texto abajo. Al descargar el PDF, complete su número de cédula a mano o en el espacio editable del documento y fírmelo antes de presentarlo."}</p>
       ${advertenciasHtml}
 
       <div class="acciones-pila">
@@ -545,6 +565,7 @@ function renderResumen() {
     const fuentes = await asegurarFuentes();
     const res = await generarPdfDocumento(doc, estado.respuestas, {
       respuestasPrevias: estado.respuestasPrevias,
+      permitirSensibles: true,
       fuentes,
     });
     const nombreArchivo = `${doc.meta.id}.pdf`;
@@ -727,6 +748,8 @@ btnInicio.addEventListener("click", () => {
   estado.errorActual = "";
   render();
 });
+
+if (btnBarraIa) btnBarraIa.addEventListener("click", abrirModalIa);
 
 btnCerrarIa.addEventListener("click", cerrarModalIa);
 

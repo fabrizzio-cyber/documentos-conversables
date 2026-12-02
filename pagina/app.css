@@ -138,6 +138,37 @@ body {
   color: var(--ink-muted);
 }
 
+.barra-acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-barra-ia {
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--navy);
+  background: var(--surface);
+  color: var(--navy);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-barra-ia:hover {
+  background: var(--surface-alt);
+}
+
+.btn-barra-ia:focus-visible {
+  outline: 2.5px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .insignia-privacidad {
   font-size: 12px;
   font-weight: 600;

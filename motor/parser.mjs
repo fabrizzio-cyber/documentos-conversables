@@ -296,14 +296,19 @@ export function evaluarCondicionPrevia(campo, respuestaPrev) {
  *  - Los campos `sensible: true` se ignoran siempre (jamás se incorporan al texto).
  *  - Si una casilla está bloqueada por su `condicion_previa`, se fuerza a `false`.
  */
-export function validarRespuestas(doc, respuestas = {}, respuestasPrevias = {}, { modoEnBlanco = false, fechaReferencia = new Date() } = {}) {
+export function validarRespuestas(
+  doc,
+  respuestas = {},
+  respuestasPrevias = {},
+  { modoEnBlanco = false, permitirSensibles = false, fechaReferencia = new Date() } = {}
+) {
   const errores = [];
   const advertencias = [];
   const valores = {};
 
   for (const campo of doc.meta.campos || []) {
-    if (campo.sensible) {
-      // Privacidad por diseño: jamás se llena desde formulario ni IA.
+    if (campo.sensible && !permitirSensibles) {
+      // Para IA externa / MCP: jamás se incorpora un campo sensible.
       valores[campo.id] = "";
       continue;
     }
@@ -454,7 +459,7 @@ export function resolverCuerpo(doc, valores, { modoEnBlanco = false, marcarAcroF
     const campo = doc.mapaCampos.get(id);
     if (!campo) return `[[${id}]]`;
     const val = valores[id];
-    if (campo.sensible || !val) {
+    if (!val) {
       const etq = campo.valor_en_blanco || `[${campo.etiqueta || id}]`;
       if (marcarAcroForm) {
         const ancho = campo.sensible ? 115 : (id === "entidad" ? 210 : 120);

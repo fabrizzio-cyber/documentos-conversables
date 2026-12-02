@@ -14,8 +14,9 @@ De esa **única fuente** salen automáticamente:
 
 1. **Privacidad por diseño (`sensible: true`):**
    - Cédula, pasaporte, RUC personal, números de cuenta bancaria, tarjetas, contraseñas o datos de salud deben llevar `sensible: true`.
-   - Un campo `sensible: true` **no puede** declarar `pregunta` ni `obligatorio: true`.
-   - Ninguna página ni IA debe pedir ese valor: el documento deja el espacio en blanco (y un campo AcroForm editable en el PDF) para que la persona lo escriba a mano o en su lector local antes de firmar.
+   - Un campo `sensible: true` **no puede** declarar `pregunta` ni `obligatorio: true` en la plantilla.
+   - **En cualquier IA externa (ChatGPT, Claude, servidor MCP):** nunca se solicita ni se acepta ese dato; el documento siempre deja el espacio en blanco para escribir a mano.
+   - **En un generador 100 % local sin servidor (como la PWA del teléfono):** el usuario puede elegir escribirlo de forma **opcional** para descargar el PDF listo para firmar (los datos nunca salen de su dispositivo ni se guardan), o dejarlo en blanco para que el PDF genere un campo editable (AcroForm) y completarlo a mano.
 2. **Compuertas jurídicas previas (`condicion_previa`):**
    - Cuando marcar una casilla o afirmar un hecho depende de una condición jurídica previa (por ejemplo, si el familiar al que llaman firmó o no como garante/codeudor), la ficha declara `condicion_previa` con `pregunta`, `bloquea_si` (`si` / `no` / `no_se`), `mensaje_bloqueo` y opcionalmente `advierte_si` / `mensaje_advertencia`.
    - Toda interfaz (web o IA) debe formular esa compuerta **antes** de permitir marcar la casilla.

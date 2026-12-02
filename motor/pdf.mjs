@@ -151,12 +151,17 @@ export async function generarPdfDocumento(doc, respuestas = {}, opciones = {}) {
   const {
     respuestasPrevias = {},
     modoEnBlanco = false,
+    permitirSensibles = false,
     fuentes = null,
     baseUrlFuentes = null,
     fechaReferencia = new Date(),
   } = opciones;
 
-  const validacion = validarRespuestas(doc, respuestas, respuestasPrevias, { modoEnBlanco, fechaReferencia });
+  const validacion = validarRespuestas(doc, respuestas, respuestasPrevias, {
+    modoEnBlanco,
+    permitirSensibles,
+    fechaReferencia,
+  });
   const textoResuelto = resolverCuerpo(doc, validacion.valores, { modoEnBlanco, marcarAcroForm: true });
   const bloques = parsearBloques(textoResuelto);
 
