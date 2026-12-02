@@ -1,0 +1,45 @@
+# Estándar `documento-conversable/1`
+
+Un **documento conversable** es un único archivo Markdown (`.md`) con dos partes:
+
+1. **Ficha de metadatos y campos** (YAML al inicio, entre líneas `---`).
+2. **Cuerpo del documento** (Markdown sobrio con marcas `[[campo]]` y `[[casilla:id]]`).
+
+De esa **única fuente** salen automáticamente:
+- el PDF con diseño editorial listo para firmar (incluidos campos AcroForm en los espacios sensibles dejados en blanco),
+- el cuestionario guiado paso a paso en el teléfono (100 % local, sin servidor), y
+- la versión lista para que cualquier asistente de IA llene el escrito a partir de un relato en lenguaje natural.
+
+## Reglas obligatorias del estándar
+
+1. **Privacidad por diseño (`sensible: true`):**
+   - Cédula, pasaporte, RUC personal, números de cuenta bancaria, tarjetas, contraseñas o datos de salud deben llevar `sensible: true`.
+   - Un campo `sensible: true` **no puede** declarar `pregunta` ni `obligatorio: true`.
+   - Ninguna página ni IA debe pedir ese valor: el documento deja el espacio en blanco (y un campo AcroForm editable en el PDF) para que la persona lo escriba a mano o en su lector local antes de firmar.
+2. **Compuertas jurídicas previas (`condicion_previa`):**
+   - Cuando marcar una casilla o afirmar un hecho depende de una condición jurídica previa (por ejemplo, si el familiar al que llaman firmó o no como garante/codeudor), la ficha declara `condicion_previa` con `pregunta`, `bloquea_si` (`si` / `no` / `no_se`), `mensaje_bloqueo` y opcionalmente `advierte_si` / `mensaje_advertencia`.
+   - Toda interfaz (web o IA) debe formular esa compuerta **antes** de permitir marcar la casilla.
+3. **Campos derivados (`tipo: derivado`):**
+   - Valores calculables (como `fecha_larga`) se declaran como `tipo: derivado` con su `formula` (`fecha_larga_hoy`, etc.) y nunca se preguntan al usuario.
+4. **Trazabilidad y responsabilidad jurídica:**
+   - Toda plantilla debe incluir `pais`, `version` (`AAAA-MM-DD`), `firma`, `aviso` y al menos una norma verificable en `base_legal`.
+   - Queda prohibido incluir secciones internas de trabajo («Uso interno», notas privadas o datos reales de personas).
+5. **Integridad de marcas en el cuerpo:**
+   - Toda marca `[[id]]` o `[[casilla:id]]` en el cuerpo debe corresponder a un campo declarado en `campos`.
+   - Todo campo no derivado y no sensible debe aparecer al menos una vez en el cuerpo (salvo que solo sirva para un campo derivado).
+
+## Sintaxis de marcas en el cuerpo
+
+| Marca | Uso |
+|---|---|
+| `[[id]]` | Inserta el valor del campo `id`. Si es `sensible: true`, deja línea en blanco / campo AcroForm. |
+| `[[casilla:id]]` | Dibuja una casilla marcada (`☑` / vectorial) si `id` es verdadero, o vacía (`☐`) si es falso. |
+| `[[si:id]]...[[/si]]` | Opcional: muestra el fragmento interior solo si el campo `id` tiene valor (útil para detalles opcionales como el parentesco cuando la casilla está marcada). |
+
+## Validación oficial
+
+El esquema formal está en [`esquema.json`](./esquema.json) y el validador sin dependencias en [`validar.mjs`](./validar.mjs):
+
+```bash
+node estandar/validar.mjs plantillas/ec/carta-cese-cobranza-abusiva.md
+```
