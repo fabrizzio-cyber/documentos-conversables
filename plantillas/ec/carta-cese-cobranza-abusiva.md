@@ -10,8 +10,9 @@ firma: persona_afectada
 aviso: >
   Modelo referencial gratuito del Estudio del abogado Fabrizio Zavala (fabriziozavala.com).
   Revise que todos los datos sean correctos antes de firmar. Sus datos se procesan únicamente
-  en su dispositivo; por seguridad, su cédula no se solicita aquí y debe escribirla a mano
-  o en su lector local antes de presentar la carta. Para un caso concreto, consulte a un abogado.
+  en su dispositivo y no se envían a ningún servidor; incluir su cédula es opcional (si la deja
+  en blanco, podrá completarla a mano o en su lector local antes de presentar la carta). Para
+  un caso concreto, consulte a un abogado.
 pie_pagina: "Modelo gratuito del Estudio del abogado Fabrizio Zavala · fabriziozavala.com. Guía general: para un caso concreto, solicite una cita."
 base_legal:
   - "Ley Orgánica de Defensa del Consumidor, arts. 47 y 49 (agregados por la Disposición Reformatoria Primera, números 6 y 7, de la Ley Orgánica para Defender los Derechos de los Clientes del Sistema Financiero Nacional y Evitar Cobros Indebidos y Servicios No Solicitados, RO S-1, 11-II-2022)"
