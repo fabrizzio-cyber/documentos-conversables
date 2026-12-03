@@ -32,11 +32,11 @@ Este documento entrega a **Muse** los **3 bloques de insumo** exactos para elabo
    - Cuando usa **ChatGPT, Claude o un conector MCP**, el sistema **bloquea pedir la cédula por defecto** para que usted nunca comparta ese dato con una IA externa.
 5. **Filtros jurídicos automáticos (compuertas legales):** antes de afirmar algo delicado —por ejemplo, que un familiar no tiene relación con la deuda— el sistema pregunta obligatoriamente si firmó como garante o codeudor, evitando errores legales.
 
-### B. Sellos de licencias abiertas y marca (archivos vectoriales en `logos/`)
+### B. Logotipos oficiales de licencias abiertas y marca (archivos en `logos/`)
 - **Estudio del abogado Fabrizio Zavala** (`logos/logo-fabrizio-zavala-negativo.svg` y `logos/logo-fabrizio-zavala.svg`): autoría jurídica y diseño de las plantillas.
-- **GNU AGPL-3.0** (`logos/sello-gnu-agpl-v3.svg`): licencia libre del código fuente propio — cualquiera puede auditar que no rastrea ni envía datos, y nadie puede apropiarse del motor para cerrarlo.
-- **Creative Commons `CC BY-NC-SA 4.0`** (`logos/sello-cc-by-nc-sa-4.0.svg`): licencia de las cartas y guías — gratuitas para todos, con atribución al Estudio, **prohibido lucrar con ellas (No Comercial)** y cualquier mejora sigue siendo libre.
-- **Licencia `MIT`** (`logos/sello-mit-pdf.svg`): licencia abierta de los componentes locales de generación de PDF sin servidor (`pdf-lib`).
+- **GNU AGPL-3.0 — logo oficial original** (`logos/gnu-agplv3-oficial.png`, de `gnu.org`): licencia libre del código fuente propio — cualquiera puede auditar que no rastrea ni envía datos, y nadie puede apropiarse del motor para cerrarlo.
+- **Creative Commons `BY-NC-SA 4.0` — logo oficial original** (`logos/cc-by-nc-sa-oficial.svg`, de `creativecommons.org`): licencia de las cartas y guías — gratuitas para todos, con atribución al Estudio, **prohibido lucrar con ellas (No Comercial)** y cualquier mejora sigue siendo libre.
+- **Open Source Initiative / Licencia `MIT` — logos oficiales originales** (`logos/osi-oficial.png` y `logos/mit-badge-oficial.svg`): licencia abierta de los componentes locales de generación de PDF sin servidor (`pdf-lib`).
 
 ---
 
