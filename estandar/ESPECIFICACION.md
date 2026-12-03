@@ -15,6 +15,7 @@ De esa **única fuente** salen automáticamente:
 1. **Privacidad por diseño (`sensible: true`):**
    - Cédula, pasaporte, RUC personal, números de cuenta bancaria, tarjetas, contraseñas o datos de salud deben llevar `sensible: true`.
    - Un campo `sensible: true` **no puede** declarar `pregunta` ni `obligatorio: true` en la plantilla.
+   - En asistentes de IA externos y servidores MCP (`permitirSensibles: false`, valor por defecto), los campos sensibles quedan bloqueados y se entregan como línea en blanco / campo AcroForm editable. Únicamente en un generador 100 % local sin servidor ni almacenamiento (como la PWA offline) puede ofrecerse su llenado opcional (`permitirSensibles: true`), dejando el espacio AcroForm si la persona prefiere no escribirlo.
    - **En cualquier IA externa (ChatGPT, Claude, servidor MCP):** nunca se solicita ni se acepta ese dato; el documento siempre deja el espacio en blanco para escribir a mano.
    - **En un generador 100 % local sin servidor (como la PWA del teléfono):** el usuario puede elegir escribirlo de forma **opcional** para descargar el PDF listo para firmar (los datos nunca salen de su dispositivo ni se guardan), o dejarlo en blanco para que el PDF genere un campo editable (AcroForm) y completarlo a mano.
 2. **Compuertas jurídicas previas (`condicion_previa`):**
