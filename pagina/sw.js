@@ -1,4 +1,4 @@
-const CACHE = "doc-conv-v7";
+const CACHE = "doc-conv-v8";
 const ACTIVOS = [
   "./",
   "./index.html",

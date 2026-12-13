@@ -41,7 +41,11 @@ for (const archivo of ["index.html", "app.css", "app.js", "sw.js"]) {
   assert.ok(!/document\.cookie|localStorage|sessionStorage/i.test(txt), `Almacenamiento prohibido en ${archivo}`);
 }
 const html = fs.readFileSync(path.join(PAG, "index.html"), "utf-8");
-assert.ok(!/<script(?![^>]*\bsrc=)/i.test(html), "index.html no puede tener scripts inline");
+assert.ok(!/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))/i.test(html), "index.html no puede tener scripts inline (solo datos JSON-LD)");
+for (const [, bloque] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+  const ld = JSON.parse(bloque);
+  assert.equal(ld.author?.["@id"], "https://fabriziozavala.com/abogado/#persona", "el JSON-LD debe apuntar al autor (#persona)");
+}
 assert.ok(html.includes("script-src 'self'"), "index.html debe declarar CSP estricta");
 console.log("OK 2/3: Cero CDN externos, cero cookies/localStorage y CSP estricta verificados.");
 
